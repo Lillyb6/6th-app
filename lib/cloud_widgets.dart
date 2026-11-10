@@ -6,12 +6,18 @@ import 'cloud_theme.dart';
 class CloudWordmark extends StatelessWidget {
   const CloudWordmark({super.key});
   @override
-  Widget build(BuildContext context) => const Row(
+  Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(Icons.cloud_outlined, size: 28),
-      SizedBox(width: 9),
-      Text(
+      Image.asset(
+        'assets/cloud-club-mark.png',
+        width: 48,
+        height: 32,
+        fit: BoxFit.cover,
+        semanticLabel: 'Cloud Club logo',
+      ),
+      const SizedBox(width: 9),
+      const Text(
         'Cloud Club',
         style: TextStyle(
           fontSize: 21,

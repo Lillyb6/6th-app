@@ -62,6 +62,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/blue-sky-background-clouds.webp
+    - assets/cloud-club-mark.png
   fonts:
     - family: Instrument Sans
       fonts:
