@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 const cloudInk = Color(0xFF202A30);
 const cloudMuted = Color(0xFF5D6B73);
+const cloudBlue = Color(0xFF1B6E66);
 const cloudGround = Color(0xFFF2F6F8);
 
 ThemeData cloudTheme() {
