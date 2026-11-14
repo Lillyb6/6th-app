@@ -153,6 +153,10 @@ class SupabaseAuthApi extends AuthApi {
       return session;
     } on AuthException {
       rethrow;
+    } on sb.AuthRetryableFetchException {
+      throw const AuthException(
+        'Cannot reach Cloud Club. Please try again in a moment.',
+      );
     } on sb.AuthException catch (error) {
       throw AuthException(error.message);
     } catch (_) {
