@@ -340,11 +340,6 @@ class _CloudClubHomeState extends State<CloudClubHome> {
               style: const TextStyle(color: cloudMuted),
             ),
           const Spacer(),
-          if (wide)
-            const Text(
-              'A little less scrolling. A little more sky.',
-              style: TextStyle(fontSize: 13, color: cloudMuted),
-            ),
           const SizedBox(width: 12),
           if (!wide && widget.onLogout != null)
             IconButton(
@@ -381,7 +376,7 @@ class _CloudClubHomeState extends State<CloudClubHome> {
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 selected: _tab == index,
                 selectedTileColor: const Color(0xFFE4EBEF),
@@ -400,17 +395,6 @@ class _CloudClubHomeState extends State<CloudClubHome> {
               ),
             ),
           const Spacer(),
-          const Icon(Icons.cloud_outlined, size: 36, color: Color(0xFF8199A7)),
-          const SizedBox(height: 12),
-          const Text(
-            'For the ones who\nalways look up.',
-            style: TextStyle(
-              fontFamily: 'Instrument Serif',
-              fontSize: 25,
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: 28),
           Row(
             children: [
               CloudAvatar(name: _name, data: _avatar, radius: 18),
@@ -468,20 +452,8 @@ class _CloudClubHomeState extends State<CloudClubHome> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Look up, ${_name.split(' ').first}.',
-                    style: const TextStyle(
-                      fontFamily: 'Instrument Serif',
-                      fontSize: 32,
-                      height: 1.15,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Different people. The same sky.',
-                    style: TextStyle(color: cloudMuted, fontSize: 14),
-                  ),
-                  const SizedBox(height: 28),
+                  _feedBanner(),
+                  const SizedBox(height: 24),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -548,6 +520,47 @@ class _CloudClubHomeState extends State<CloudClubHome> {
       },
     ),
   );
+
+  Widget _feedBanner() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(24),
+    decoration: BoxDecoration(
+      color: cloudInk,
+      borderRadius: BorderRadius.circular(20),
+      image: const DecorationImage(
+        image: AssetImage('assets/blue-sky-background-clouds.webp'),
+        fit: BoxFit.cover,
+        colorFilter: ColorFilter.mode(Color(0xB8202A30), BlendMode.srcOver),
+      ),
+    ),
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 24,
+      runSpacing: 16,
+      children: [
+        Text(
+          'Look up, ${_name.split(' ').first}.',
+          style: const TextStyle(
+            color: Colors.white,
+            fontFamily: 'Instrument Serif',
+            fontSize: 40,
+            height: 1.1,
+          ),
+        ),
+        FilledButton.icon(
+          onPressed: () => setState(() => _tab = 1),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: cloudInk,
+          ),
+          icon: const Icon(Icons.add, size: 20),
+          label: const Text('Post a cloud'),
+        ),
+      ],
+    ),
+  );
+
   Widget _emptyFeed() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -688,104 +701,116 @@ class _CloudPostState extends State<CloudPost> {
         : age.inHours > 0
         ? '${age.inHours}h ago'
         : 'Just now';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Theme.of(context).dividerColor),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                CloudAvatar(name: p.name, data: p.avatar, radius: 19),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        p.location.isEmpty ? time : '${p.location} · $time',
+                        style: const TextStyle(fontSize: 12, color: cloudMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                if (widget.own)
+                  PopupMenuButton<String>(
+                    tooltip: 'Photo options',
+                    onSelected: (_) => widget.onDelete(),
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Delete photo'),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: AspectRatio(
+              aspectRatio: 1.15,
+              child: Semantics(
+                label: p.caption,
+                image: true,
+                child: PhotoImage(p.image),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
             children: [
-              CloudAvatar(name: p.name, data: p.avatar, radius: 19),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      p.location.isEmpty ? time : '${p.location} · $time',
-                      style: const TextStyle(fontSize: 12, color: cloudMuted),
-                    ),
-                  ],
+              IconButton(
+                tooltip: p.liked ? 'Unlike cloud' : 'Like cloud',
+                onPressed: _busy ? null : () => _act(widget.onLike),
+                icon: Icon(
+                  p.liked ? Icons.favorite : Icons.favorite_border,
+                  color: p.liked ? const Color(0xFFAC4E58) : cloudInk,
                 ),
               ),
+              Text(
+                '${p.likes} ${p.likes == 1 ? 'like' : 'likes'}',
+                style: const TextStyle(fontSize: 13),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Comments',
+                onPressed: _busy ? null : () => _act(widget.onComments),
+                icon: const Icon(Icons.mode_comment_outlined, size: 20),
+              ),
+              Text('${p.comments}', style: const TextStyle(fontSize: 13)),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Copy caption',
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: '${p.caption} — ${p.name}, Cloud Club'),
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Caption copied.')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.content_copy_outlined, size: 20),
+              ),
               if (widget.own)
-                PopupMenuButton<String>(
-                  tooltip: 'Photo options',
-                  onSelected: (_) => widget.onDelete(),
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Text('Delete photo'),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: p.best
+                      ? 'Remove from best clouds'
+                      : 'Add to best clouds',
+                  onPressed: _busy ? null : () => _act(widget.onBest),
+                  icon: Icon(p.best ? Icons.star : Icons.star_border, size: 23),
                 ),
             ],
           ),
-        ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: AspectRatio(
-            aspectRatio: 1.15,
-            child: Semantics(
-              label: p.caption,
-              image: true,
-              child: PhotoImage(p.image),
+          if (p.caption.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+              child: Text(p.caption, style: const TextStyle(height: 1.6)),
             ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            IconButton(
-              tooltip: p.liked ? 'Unlike cloud' : 'Like cloud',
-              onPressed: _busy ? null : () => _act(widget.onLike),
-              icon: Icon(
-                p.liked ? Icons.favorite : Icons.favorite_border,
-                color: p.liked ? const Color(0xFFAC4E58) : cloudInk,
-              ),
-            ),
-            Text(
-              '${p.likes} ${p.likes == 1 ? 'like' : 'likes'}',
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: 'Comments',
-              onPressed: _busy ? null : () => _act(widget.onComments),
-              icon: const Icon(Icons.mode_comment_outlined, size: 20),
-            ),
-            Text('${p.comments}', style: const TextStyle(fontSize: 13)),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Copy caption',
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: '${p.caption} — ${p.name}, Cloud Club'),
-                );
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Caption copied.')),
-                  );
-                }
-              },
-              icon: const Icon(Icons.ios_share, size: 21),
-            ),
-            if (widget.own)
-              IconButton(
-                tooltip: p.best
-                    ? 'Remove from best clouds'
-                    : 'Add to best clouds',
-                onPressed: _busy ? null : () => _act(widget.onBest),
-                icon: Icon(p.best ? Icons.star : Icons.star_border, size: 23),
-              ),
-          ],
-        ),
-        Text(p.caption, style: const TextStyle(height: 1.6)),
-      ],
+        ],
+      ),
     );
   }
 }
