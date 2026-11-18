@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'cloud_api.dart';
 import 'cloud_theme.dart';
 
+ImageProvider<Object> _photoProvider(String data) => data.startsWith('http')
+    ? NetworkImage(data)
+    : MemoryImage(photoBytes(data));
+
 class CloudWordmark extends StatelessWidget {
   const CloudWordmark({super.key});
   @override
@@ -43,12 +47,7 @@ class CloudAvatar extends StatelessWidget {
     radius: radius,
     backgroundColor: const Color(0xFFE1EBEF),
     foregroundColor: cloudInk,
-    backgroundImage: data.isEmpty
-        ? null
-        : (data.startsWith('http')
-                  ? NetworkImage(data)
-                  : MemoryImage(photoBytes(data)))
-              as ImageProvider,
+    backgroundImage: data.isEmpty ? null : _photoProvider(data),
     child: data.isEmpty
         ? Text(
             name.isEmpty ? '?' : name.characters.first.toUpperCase(),
@@ -65,18 +64,13 @@ class PhotoImage extends StatelessWidget {
   const PhotoImage(this.data, {super.key});
   final String data;
   @override
-  Widget build(BuildContext context) {
-    final provider = data.startsWith('http')
-        ? NetworkImage(data) as ImageProvider
-        : MemoryImage(photoBytes(data));
-    return Image(
-      image: provider,
-      fit: BoxFit.cover,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) => const ColoredBox(
-        color: cloudGround,
-        child: Center(child: Text('This photo could not be displayed.')),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Image(
+    image: _photoProvider(data),
+    fit: BoxFit.cover,
+    gaplessPlayback: true,
+    errorBuilder: (_, _, _) => const ColoredBox(
+      color: cloudGround,
+      child: Center(child: Text('This photo could not be displayed.')),
+    ),
+  );
 }
