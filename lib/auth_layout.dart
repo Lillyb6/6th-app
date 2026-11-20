@@ -31,7 +31,7 @@ class AuthLayout extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.fromLTRB(28, 12, 28, 24),
                 child: Text(
-                  'A place for people with their heads in the clouds.',
+                  'A place for people to share their love of clouds',
                   style: TextStyle(color: cloudMuted, fontSize: 12),
                 ),
               ),

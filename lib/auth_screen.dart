@@ -139,7 +139,7 @@ class _AuthGateState extends State<AuthGate> {
               Text(
                 _signup
                     ? 'Find your people. Share your sky.'
-                    : 'Your little corner of the sky is waiting.',
+                    : 'Your little corner of the sky',
               ),
               const SizedBox(height: 24),
               if (_signup) ...[
