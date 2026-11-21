@@ -439,46 +439,127 @@ class _CloudClubHomeState extends State<CloudClubHome> {
     width: 292,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(8, 30, 24, 24),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Cloud friends', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-        const SizedBox(height: 5),
-        const Text('Keep the sky streak going', style: TextStyle(color: cloudMuted, fontSize: 12)),
-        const SizedBox(height: 18),
-        for (final friend in _friends)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              tileColor: Colors.white,
-              leading: CircleAvatar(backgroundColor: friend.$4, child: Text(friend.$2, style: const TextStyle(color: cloudInk, fontSize: 12))),
-              title: Text(friend.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              subtitle: Text('☁ ${friend.$3} day streak', style: const TextStyle(fontSize: 11, color: cloudMuted)),
-              trailing: const Icon(Icons.chevron_right, size: 18),
-              onTap: () => _openFriendChat(friend.$1),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Cloud friends',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
-        const Spacer(),
-        Text('Streaks grow when you share a cloud photo each day.', style: TextStyle(color: cloudMuted, fontSize: 12, height: 1.5)),
-      ]),
+          const SizedBox(height: 5),
+          const Text(
+            'Keep the sky streak going',
+            style: TextStyle(color: cloudMuted, fontSize: 12),
+          ),
+          const SizedBox(height: 18),
+          for (final friend in _friends)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                tileColor: Colors.white,
+                leading: CircleAvatar(
+                  backgroundColor: friend.$4,
+                  child: Text(
+                    friend.$2,
+                    style: const TextStyle(color: cloudInk, fontSize: 12),
+                  ),
+                ),
+                title: Text(
+                  friend.$1,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                subtitle: Text(
+                  '☁ ${friend.$3} day streak',
+                  style: const TextStyle(fontSize: 11, color: cloudMuted),
+                ),
+                trailing: const Icon(Icons.chevron_right, size: 18),
+                onTap: () => _openFriendChat(friend.$1),
+              ),
+            ),
+          const Spacer(),
+          Text(
+            'Streaks grow when you share a cloud photo each day.',
+            style: TextStyle(color: cloudMuted, fontSize: 12, height: 1.5),
+          ),
+        ],
+      ),
     ),
   );
   void _openFriendChat(String name) {
     setState(() => _friendChat = name);
-    showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
-      title: Text('Clouds with $name'),
-      content: SizedBox(width: 360, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('☁ ${_friends.firstWhere((f) => f.$1 == name).$3} day cloud streak', style: const TextStyle(color: cloudMuted)),
-        const SizedBox(height: 12),
-        ...(_friendMessages[name] ?? []).map((message) => Padding(padding: const EdgeInsets.only(bottom: 8), child: DecoratedBox(decoration: BoxDecoration(color: const Color(0xFFEAF2F6), borderRadius: BorderRadius.circular(12)), child: Padding(padding: const EdgeInsets.all(10), child: Text(message))))),
-        TextField(controller: _messageController, decoration: const InputDecoration(hintText: 'Send a cloud or a message')),
-      ])),
-      actions: [TextButton(onPressed: () { _messageController.clear(); Navigator.pop(dialogContext); }, child: const Text('Close')), FilledButton.icon(onPressed: () {
-        final text = _messageController.text.trim();
-        if (text.isNotEmpty) { setState(() => (_friendMessages[name] ??= []).add(text)); refresh(() {}); _messageController.clear(); }
-      }, icon: const Icon(Icons.send, size: 16), label: const Text('Send'))],
-    )));
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: Text('Clouds with $name'),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '☁ ${_friends.firstWhere((f) => f.$1 == name).$3} day cloud streak',
+                  style: const TextStyle(color: cloudMuted),
+                ),
+                const SizedBox(height: 12),
+                ...(_friendMessages[name] ?? []).map(
+                  (message) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF2F6),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(message),
+                      ),
+                    ),
+                  ),
+                ),
+                TextField(
+                  controller: _messageController,
+                  decoration: const InputDecoration(
+                    hintText: 'Send a cloud or a message',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                _messageController.clear();
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Close'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                final text = _messageController.text.trim();
+                if (text.isNotEmpty) {
+                  setState(() => (_friendMessages[name] ??= []).add(text));
+                  refresh(() {});
+                  _messageController.clear();
+                }
+              },
+              icon: const Icon(Icons.send, size: 16),
+              label: const Text('Send'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+
   Widget _state() => Padding(
     padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
     child: Column(

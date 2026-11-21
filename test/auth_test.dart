@@ -24,11 +24,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String sessionResponse() => jsonEncode({
-    'token': 'server-issued-session',
+  String sessionResponse({
+    String token = 'server-issued-session',
+    DateTime? expiresAt,
+  }) => jsonEncode({
+    'token': token,
     'user': {'id': 1, 'name': 'Sky', 'email': 'sky@example.com'},
     'expires_at':
-        DateTime.now().add(const Duration(hours: 24)).millisecondsSinceEpoch ~/
+        (expiresAt ?? DateTime.now().add(const Duration(hours: 24)))
+            .millisecondsSinceEpoch ~/
         1000,
   });
 
@@ -156,9 +160,13 @@ void main() {
     expect(find.text('Look up, Sky.'), findsOneWidget);
   });
 
-  testWidgets('Network errors leave login available for retry', (tester) async {
+  testWidgets('Network errors allow a successful login retry', (tester) async {
+    var attempts = 0;
     final api = AuthApi(
-      client: MockClient((_) async => throw http.ClientException('Offline')),
+      client: MockClient((_) async {
+        if (++attempts == 1) throw http.ClientException('Offline');
+        return http.Response(sessionResponse(), 200);
+      }),
     );
     addTearDown(api.close);
     await tester.pumpWidget(
@@ -176,5 +184,34 @@ void main() {
       isNotNull,
     );
     expect(find.text('Look up, Sky.'), findsNothing);
+    await fillLogin(tester);
+    expect(attempts, 2);
+    expect(find.text('Look up, Sky.'), findsOneWidget);
   });
+
+  for (final (description, response) in [
+    ('an empty token', sessionResponse(token: '')),
+    ('an expired token', sessionResponse(expiresAt: DateTime.utc(2000))),
+  ]) {
+    testWidgets('Login rejects a successful response with $description', (
+      tester,
+    ) async {
+      final api = AuthApi(
+        client: MockClient((_) async => http.Response(response, 200)),
+      );
+      addTearDown(api.close);
+      await tester.pumpWidget(
+        CloudClubApp(authApi: api, cloudApiBuilder: (_) => TestCloudApi()),
+      );
+
+      await fillLogin(tester);
+
+      expect(
+        find.text('The server returned an invalid login response.'),
+        findsOneWidget,
+      );
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Look up, Sky.'), findsNothing);
+    });
+  }
 }
