@@ -4,6 +4,8 @@ const cloudInk = Color(0xFF202A30);
 const cloudMuted = Color(0xFF5D6B73);
 const cloudBlue = Color(0xFF366D8B);
 const cloudGround = Color(0xFFF2F6F8);
+const cloudBorder = Color(0xFFD5DEE3);
+const cloudSelection = Color(0xFFE4EDF2);
 
 ThemeData cloudTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: cloudBlue)
@@ -24,11 +26,15 @@ ThemeData cloudTheme() {
       fillColor: Colors.white,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD5DEE3)),
+        borderSide: const BorderSide(color: cloudBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD5DEE3)),
+        borderSide: const BorderSide(color: cloudBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: cloudBlue, width: 2),
       ),
       contentPadding: const EdgeInsets.all(16),
       floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -56,12 +62,12 @@ ThemeData cloudTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(44, 44),
         foregroundColor: cloudInk,
-        side: const BorderSide(color: Color(0xFFD5DEE3)),
+        side: const BorderSide(color: cloudBorder),
       ),
     ),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: Color(0xFFEAF0F3),
+      indicatorColor: cloudSelection,
       height: 72,
       surfaceTintColor: Colors.transparent,
     ),
