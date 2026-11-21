@@ -24,7 +24,6 @@ class CloudClubHome extends StatefulWidget {
 
 class _CloudClubHomeState extends State<CloudClubHome> {
   int _tab = 0;
-  String? _friendChat;
   final Map<String, List<String>> _friendMessages = {
     'Sam Sparks': ['That sunset cloud looks like a dragon!'],
     'Brent McHale': ['Cloud check-in ☁️'],
@@ -493,7 +492,6 @@ class _CloudClubHomeState extends State<CloudClubHome> {
     ),
   );
   void _openFriendChat(String name) {
-    setState(() => _friendChat = name);
     showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
