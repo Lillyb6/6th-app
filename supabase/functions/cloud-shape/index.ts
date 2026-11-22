@@ -39,15 +39,9 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: 'The image is empty, invalid, or over 5 MB.' }, 400);
     }
 
-    const geminiResponse = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
+    const geminiUrl =
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
+    const geminiBody = JSON.stringify({
           contents: [{
             parts: [
               {
@@ -74,9 +68,33 @@ Deno.serve(async (request: Request) => {
               required: ['description', 'alternatives'],
             },
           },
-        }),
-      },
-    );
+        });
+
+    // Allow Gemini nearly the full Supabase request window to respond.
+    // A second attempt would not fit safely inside the 150-second limit.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 140_000);
+    let geminiResponse: Response;
+    try {
+      geminiResponse = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: geminiBody,
+        signal: controller.signal,
+      });
+    } catch {
+      if (controller.signal.aborted) {
+        console.error('Gemini request timed out');
+        return jsonResponse({ error: 'Gemini took too long to respond. Please try again.' }, 504);
+      }
+      console.error('Gemini request could not be reached');
+      return jsonResponse({ error: 'Could not reach Gemini right now. Please try again.' }, 502);
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!geminiResponse.ok) {
       // Record only status and provider error category; never log the key or
