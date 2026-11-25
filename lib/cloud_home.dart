@@ -1310,6 +1310,7 @@ class _UploadCloudState extends State<UploadCloud> {
   String? _photo, _error;
   Map<String, dynamic>? _guess;
   String? _guessError;
+  int _photoRevision = 0;
   bool _best = true, _busy = false, _picking = false, _guessing = false;
   @override
   void dispose() {
@@ -1329,6 +1330,8 @@ class _UploadCloudState extends State<UploadCloud> {
       if (mounted && data != null) {
         setState(() {
           _photo = data;
+          _photoRevision++;
+          _guessing = false;
           _guess = null;
           _guessError = null;
         });
@@ -1348,7 +1351,8 @@ class _UploadCloudState extends State<UploadCloud> {
 
   Future<void> _guessCloud() async {
     final photo = _photo;
-    if (_guessing || photo == null) return;
+    if (_guessing || _picking || photo == null) return;
+    final photoRevision = _photoRevision;
     setState(() {
       _guessing = true;
       _guessError = null;
@@ -1356,17 +1360,23 @@ class _UploadCloudState extends State<UploadCloud> {
     });
     try {
       final result = await widget.api.guessCloud(photo);
-      if (mounted) setState(() => _guess = result);
+      if (mounted && photoRevision == _photoRevision) {
+        setState(() => _guess = result);
+      }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _guessError = error.message);
+      if (mounted && photoRevision == _photoRevision) {
+        setState(() => _guessError = error.message);
+      }
     } catch (_) {
-      if (mounted) {
+      if (mounted && photoRevision == _photoRevision) {
         setState(
           () => _guessError = 'Could not get a guess. Please try again.',
         );
       }
     } finally {
-      if (mounted) setState(() => _guessing = false);
+      if (mounted && photoRevision == _photoRevision) {
+        setState(() => _guessing = false);
+      }
     }
   }
 
@@ -1539,7 +1549,9 @@ class _UploadCloudState extends State<UploadCloud> {
                     if (_photo != null) ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
-                        onPressed: _guessing || _busy ? null : _guessCloud,
+                        onPressed: _guessing || _picking || _busy
+                            ? null
+                            : _guessCloud,
                         icon: _guessing
                             ? const SizedBox(
                                 width: 18,
