@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth_api.dart';
 import 'auth_layout.dart';
+import 'cloud_theme.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key, this.api, required this.signedInBuilder});
@@ -123,23 +124,21 @@ class _AuthGateState extends State<AuthGate> {
       child: AutofillGroup(
         child: Form(
           key: _formKey,
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 8),
               Text(
                 _signup ? 'Join Cloud Club' : 'Welcome back',
                 style: const TextStyle(
                   fontFamily: 'Instrument Serif',
-                  fontSize: 32,
+                  fontSize: 36,
                 ),
               ),
-              const SizedBox(height: 8),
               Text(
                 _signup
                     ? 'Find your people. Share your sky.'
                     : 'Your little corner of the sky',
+                style: const TextStyle(color: cloudMuted),
               ),
               const SizedBox(height: 24),
               if (_signup) ...[
@@ -219,10 +218,36 @@ class _AuthGateState extends State<AuthGate> {
                 const SizedBox(height: 16),
                 Semantics(
                   liveRegion: true,
-                  child: Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 20,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -230,14 +255,24 @@ class _AuthGateState extends State<AuthGate> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(
-                  _busy
-                      ? 'Please wait...'
-                      : _signup
-                      ? 'Create account'
-                      : 'Log in',
-                ),
+                child: _busy
+                    ? const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: cloudInk,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Text('Please wait...'),
+                        ],
+                      )
+                    : Text(_signup ? 'Create account' : 'Log in'),
               ),
+              const SizedBox(height: 8),
               TextButton(
                 onPressed: _busy
                     ? null

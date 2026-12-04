@@ -13,29 +13,45 @@ class AuthLayout extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           final wide = c.maxWidth >= 900;
-          final form = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(28),
-                child: CloudWordmark(),
-              ),
-              Expanded(
+          final form = LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - 40).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
-                    child: child,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: cloudBorder),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: CloudWordmark(),
+                            ),
+                            const SizedBox(height: 28),
+                            child,
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(28, 12, 28, 24),
-                child: Text(
-                  'A place for people to share their love of clouds',
-                  style: TextStyle(color: cloudMuted, fontSize: 12),
-                ),
-              ),
-            ],
+            ),
           );
           return Row(
             children: [
@@ -120,10 +136,7 @@ class AuthLayout extends StatelessWidget {
                     ),
                   ),
                 ),
-              Expanded(
-                flex: 5,
-                child: ColoredBox(color: Colors.white, child: form),
-              ),
+              Expanded(flex: 5, child: form),
             ],
           );
         },
