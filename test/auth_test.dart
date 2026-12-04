@@ -33,7 +33,9 @@ void main() {
   });
 
   testWidgets('Login shows the Cloud Club logo', (tester) async {
-    final api = AuthApi(client: MockClient((_) async => http.Response('{}', 401)));
+    final api = AuthApi(
+      client: MockClient((_) async => http.Response('{}', 401)),
+    );
     addTearDown(api.close);
     await tester.pumpWidget(
       CloudClubApp(authApi: api, cloudApiBuilder: (_) => TestCloudApi()),
@@ -41,7 +43,8 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is Image && widget.semanticLabel == 'Cloud Club logo',
+        (widget) =>
+            widget is Image && widget.semanticLabel == 'Cloud Club logo',
       ),
       findsOneWidget,
     );
